@@ -1,9 +1,7 @@
-import time
 from PySide6.QtCore import QObject, Signal, Slot
 
 from core.models import get_mock_processes
 from core.process_monitor import get_processes
-import threading
 
 # TV4 chưa hoàn thành module system_monitor.
 # Cho phép GUI hoạt động độc lập trong thời gian chờ.
@@ -31,7 +29,6 @@ class RefreshWorker(QObject):
 
     @Slot()
     def collect(self):
-        time.sleep(4)
         
         try:
             # Thu thập danh sách tiến trình
@@ -78,5 +75,3 @@ class RefreshWorker(QObject):
         finally:
             # Luôn thông báo hoàn thành, kể cả khi có lỗi
             self.finished.emit()
-
-        print("Worker thread:", threading.get_ident())

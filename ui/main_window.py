@@ -1,7 +1,6 @@
 
 import os
 from datetime import datetime
-import threading
 
 from PySide6.QtCore import (
     Qt,
