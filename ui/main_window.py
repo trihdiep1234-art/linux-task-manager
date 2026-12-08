@@ -65,9 +65,9 @@ class MainWindow(QMainWindow):
 
         self.request_refresh()
 
-    # ==========================================
+
     # 1. XÂY DỰNG GIAO DIỆN
-    # ==========================================
+
 
     def setup_ui(self):
 
@@ -213,9 +213,9 @@ class MainWindow(QMainWindow):
                 "Process control disabled in mock mode"
             )
 
-    # ==========================================
+
     # 2. MODEL / VIEW
-    # ==========================================
+
 
     def setup_model(self):
 
@@ -290,9 +290,9 @@ class MainWindow(QMainWindow):
             lambda: self.handle_process_action("terminate")
         )
 
-    # ==========================================
+
     # 3. THREADING & PERIODIC REFRESH
-    # ==========================================
+
 
     def setup_worker(self):
 
@@ -366,8 +366,7 @@ class MainWindow(QMainWindow):
         )
 
         self.refresh_requested.emit()
-        print("Main thread:", threading.get_ident())
-    
+
     @Slot(object)
     def on_processes_ready(self, processes):
 
@@ -436,10 +435,7 @@ class MainWindow(QMainWindow):
                 f"Last refresh: {current_time}"
             )
 
-    # ==========================================
     # 4. SEARCH & SELECTION
-    # ==========================================
-
     @Slot(str)
     def on_search_changed(self, text):
 
@@ -515,9 +511,7 @@ class MainWindow(QMainWindow):
             )
         )
 
-    # ==========================================
     # 5. PROCESS DETAILS
-    # ==========================================
 
     def show_process_details(self):
 
@@ -577,9 +571,9 @@ class MainWindow(QMainWindow):
 
         dialog.exec()
 
-    # ==========================================
+
     # 6. PROCESS CONTROL
-    # ==========================================
+
 
     def register_demo_process(self):
 
@@ -773,9 +767,9 @@ class MainWindow(QMainWindow):
         # Không tự sửa trạng thái hoặc xóa tiến trình.
         # QTimer sẽ lấy trạng thái thực tế ở chu kỳ tiếp theo.
 
-    # ==========================================
+
     # 7. SYSTEM MONITORING
-    # ==========================================
+
 
     @Slot(object)
     def update_system_stats(self, stats):
@@ -824,9 +818,9 @@ class MainWindow(QMainWindow):
         self.ram_bar.setValue(round(ram_percent))
         self.ram_bar.setFormat("%p%")
 
-    # ==========================================
+
     # 8. THREAD CLEANUP
-    # ==========================================
+
 
     def closeEvent(self, event):
 

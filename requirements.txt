@@ -1,3 +1,2 @@
 psutil
 PySide6
-EOF
