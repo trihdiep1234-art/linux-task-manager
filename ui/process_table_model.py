@@ -160,15 +160,8 @@ class ProcessFilterModel(QSortFilterProxyModel):
         self.setDynamicSortFilter(True)
 
     def set_search_text(self, text):
-        # Thông báo bắt đầu thay đổi điều kiện lọc
-        self.beginFilterChange()
-
         self.search_text = text.strip().lower()
-
-        # Kết thúc thay đổi và cập nhật các hàng trong bảng
-        self.endFilterChange(
-            QSortFilterProxyModel.Direction.Rows
-    )
+        self.invalidate()
 
     def filterAcceptsRow(self, source_row, source_parent):
 

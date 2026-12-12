@@ -12,6 +12,9 @@ from PySide6.QtWidgets import QApplication
 
 from core.models import get_mock_processes
 
+from ui.main_window import ProcessList
+from ui.process_controls import ProcessControls
+
 from ui.process_table_model import (
     ProcessTableModel,
     ProcessFilterModel,
@@ -155,6 +158,40 @@ class TestProcessTableModel(unittest.TestCase):
         )
 
         self.assertEqual(row, -1)
+
+
+class TestUIComponents(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def test_selection_survives_snapshot_reordering(self):
+        process_list = ProcessList()
+        processes = get_mock_processes()
+        process_list.update_processes(processes)
+        process_list.table.selectRow(0)
+        selected = process_list.selected_process()
+        self.assertIsNotNone(selected)
+
+        process_list.update_processes(list(reversed(processes)))
+        restored = process_list.selected_process()
+        self.assertIsNotNone(restored)
+        self.assertEqual(
+            (restored.pid, restored.create_time),
+            (selected.pid, selected.create_time),
+        )
+
+    def test_process_controls_disabled_for_unregistered_process(self):
+        process_list = ProcessList()
+        process_list.update_processes(get_mock_processes())
+        process_list.table.selectRow(0)
+        controls = ProcessControls(process_list, mock_mode=False)
+        controls.update_actions()
+        self.assertTrue(controls.details_button.isEnabled())
+        self.assertFalse(controls.suspend_button.isEnabled())
+        self.assertFalse(controls.resume_button.isEnabled())
+        self.assertFalse(controls.terminate_button.isEnabled())
+
 
 if __name__ == "__main__":
     unittest.main()

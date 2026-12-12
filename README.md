@@ -1,39 +1,25 @@
 # Linux Task Manager
 
-Linux Task Manager is a desktop application for monitoring and managing processes on Linux. It is developed in Python using PySide6 for the interface, `psutil` for system information, and Linux `/proc` files for additional process and resource data.
+A small desktop application for monitoring and controlling Linux processes, developed for the Operating Systems course (Topic 5). The project uses Python, PySide6, `psutil`, and the Linux `/proc` filesystem.
 
-This project was built for the Operating Systems course, Topic 5: **Build a Linux process manager similar to Windows Task Manager**.
+## Features
 
-## 1. Features
-
-- View running processes with PID, PPID, name, user, status, CPU usage, and memory usage (RSS).
-- Search for processes by PID or name.
-- Sort processes by CPU or memory usage.
+- List processes with PID, PPID, name, user, status, CPU usage, and resident memory (RSS).
+- Search by PID or process name; sort by CPU or memory usage.
 - View details of a selected process.
-- Refresh process information and system statistics approximately every 2 seconds.
-- Monitor total CPU and RAM usage with progress bars.
-- Suspend, resume, and terminate a registered demo process.
-- Read information from `/proc/[pid]/status`, `/proc/stat`, and `/proc/meminfo` to understand how Linux reports process and resource information.
+- Update process information and system CPU/RAM statistics about every two seconds.
+- Suspend, resume, or request termination of a registered demo process.
+- Run a demo with sample JSON data and process controls disabled.
 
-## 2. Requirements
+## Requirements
 
-- Ubuntu or another Linux distribution with `/proc` and a desktop environment.
-- Python 3.10 or later.
-- `psutil` and `PySide6` (listed in `requirements.txt`).
+- Linux with `/proc` and a graphical desktop (tested by the team on Ubuntu before the latest UI refactor).
+- Python 3.10 or newer.
+- Python packages listed in `requirements.txt`.
 
-No compilation is required because the application is written in Python.
+## Installation
 
-## 3. Installation
-
-Open a terminal in the project root directory.
-
-On Ubuntu, install Python's virtual environment tools if needed:
-
-```bash
-sudo apt install python3-venv python3-pip
-```
-
-Create and activate a virtual environment, then install dependencies:
+From the project directory, run:
 
 ```bash
 python3 -m venv .venv
@@ -41,113 +27,83 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Start the application with live process data:
+If `venv` is missing on Ubuntu, install it with `sudo apt install python3-venv`.
+
+This is a Python project; no compilation step is required.
+
+## Running the application
+
+To monitor real processes:
 
 ```bash
 python main.py
 ```
 
-To run the interface with sample data and process controls disabled:
+To use the included sample data without sending signals:
 
 ```bash
 python main.py --mock
 ```
 
-Close the application window to exit. Run `deactivate` to leave the virtual environment.
+Use the search box to filter processes. Click a column header to sort. Select a row and click **Details** to view information. The CPU and RAM indicators appear above the table.
 
-## 4. How to Use
+The initial CPU reading may be unavailable because CPU utilization requires measurements over time.
 
-1. **View processes:** The process table appears when the application starts. It updates automatically, or you can click **Refresh**.
-2. **Search:** Enter a PID or part of a process name in the search box.
-3. **Sort:** Click the CPU or memory column header.
-4. **View details:** Select a process and click **Details**.
-5. **Monitor resources:** Check the CPU and memory indicators at the top of the window.
+## Process control demo
 
-The first CPU reading may be unavailable because CPU usage is calculated from measurements taken over time.
-
-### Process Control Demo
-
-For safety, use Suspend, Resume, and Terminate only on a demo process created by this project.
-
-In the first terminal, run:
+Open a terminal and run:
 
 ```bash
 python demo/demo_fork.py
 ```
 
-The script prints a value such as `CHILD_PID=12345`. Keep this terminal open.
+The program prints `CHILD_PID=<number>` and waits for its child process. Keep this terminal open.
 
-In a second terminal, activate the virtual environment and start the application:
+In another terminal, run `python main.py`. In the application:
 
-```bash
-source .venv/bin/activate
-python main.py
-```
+1. Enter the printed child PID and select **Register Demo PID**.
+2. Confirm the registration.
+3. Select that process in the table.
+4. Click **Suspend**, **Resume**, and finally **Terminate**.
+5. Check the process status in the table and the message from `demo_fork.py`.
 
-In the application:
+Only test process controls on the demo child. Do not run the application as root to bypass permission checks.
 
-1. Enter the printed `CHILD_PID` in the demo PID field.
-2. Click **Register Demo PID** and confirm the registration.
-3. Find and select that process in the table.
-4. Click **Suspend**, then **Resume**, and finally **Terminate**.
-5. Check the process status in the table and the output in the first terminal.
+## Testing
 
-Do not use root privileges or control system processes during the demo.
-
-## 5. Testing
-
-Run all automated tests from the project root directory:
+Install the dependencies first. Then run:
 
 ```bash
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-The team reported **26 passing tests**, covering process monitoring, process control, the process table, system monitoring, and worker integration. These results do not replace manual testing of GUI interactions.
-
-To compare CPU and memory statistics with Linux `/proc` data, run:
+To inspect system CPU/RAM values and the corresponding `/proc` counters:
 
 ```bash
-python -m demo.check_system_stats
+python -m core.system_monitor
 free -h
 head -n 1 /proc/stat
 head -n 5 /proc/meminfo
 ```
 
-CPU and memory values may differ slightly between tools because they are sampled at different times or use different memory definitions.
+The project includes tests for process monitoring, signals, table filtering/sorting, resource monitoring, and worker integration. The latest reorganized GUI must be checked on Ubuntu with PySide6 installed. See `PROJECT_REPORT.md` for verification status and remaining manual checks.
 
-Before submission, manually verify searching, sorting, process creation and removal, Suspend/Resume/Terminate, and GUI stability. Record the results in `docs/test_results.md`.
+## Project files
 
-## 6. Project Structure
+- `core/`: Process data, `/proc` reading, Linux signals, and CPU/RAM monitoring.
+- `ui/`: Main window, process table, demo controls, system panel, and refresh worker.
+- `demo/`: A safe child-process demonstration.
+- `tests/`: Automated tests.
+- `sample_data/process_snapshot.json`: Synthetic process and system snapshots used by `--mock`.
+- `PROJECT_REPORT.md`: Features, completion status, team responsibilities, and installation/usage summary.
 
-```text
-linux-task-manager/
-├── main.py                  Application entry point
-├── requirements.txt         Python dependencies
-├── core/                    Process and system monitoring, process control
-├── ui/                      PySide6 interface and refresh worker
-├── demo/                    Demo process and system statistics script
-├── tests/                   Unit and integration tests
-├── sample_data/             Sample JSON data
-└── docs/                    Architecture, test results, project report
-```
+## Notes
 
-Additional documents:
+CPU usage is sampled over time. System RAM used is calculated as `total - available`, which may differ from the `used` column of `free -h`. Signals may fail when a process has exited or when the user lacks permission. `SIGTERM` requests termination but does not guarantee immediate exit.
 
-- `docs/architecture.md`: Application architecture and data flow.
-- `docs/test_results.md`: Automated test results and manual test checklist.
-- `docs/PROJECT_REPORT.md`: Features, completion status, and team responsibilities.
-- `sample_data/`: Example data used for demonstration, not collected from a user's computer.
-
-## 7. Notes
-
-- Some processes may end while their information is being read, or their information may be restricted by permissions.
-- `SIGTERM` requests process termination but does not guarantee immediate exit.
-- The system memory used value is calculated as `total - available`. It may differ from the `used` column shown by `free -h`.
-- Demo mode uses sample process and resource data; real process control is disabled.
-
-## 8. References
+## References
 
 - Linux proc(5): https://man7.org/linux/man-pages/man5/proc.5.html
 - Linux signal(7): https://man7.org/linux/man-pages/man7/signal.7.html
-- psutil documentation: https://psutil.readthedocs.io/
-- PySide6 documentation: https://doc.qt.io/qtforpython-6/
+- psutil: https://psutil.readthedocs.io/
+- Qt for Python: https://doc.qt.io/qtforpython-6/
