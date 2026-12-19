@@ -42,6 +42,4 @@ def read_proc_status(pid):
         return None
 
 def verify_against_proc(pid):
-    if not os.path.exists(f"/proc/{pid}"):
-        return None
     return read_proc_status(pid)
