@@ -19,24 +19,6 @@ class ProcessInfo:
     def to_dict(self):
         return asdict(self)
 
-from dataclasses import dataclass, asdict
-
-@dataclass
-class ProcessInfo:
-    pid: int
-    create_time: float
-    ppid: int
-    name: str
-    username: str
-    status: str
-    cpu_percent: float | None
-    rss_bytes: int
-    num_threads: int
-
-    def to_dict(self) -> dict:
-        return asdict(self)
-
-
 def get_mock_processes():
     return [
         ProcessInfo(
