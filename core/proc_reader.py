@@ -1,42 +1,43 @@
-import os
 # Direct communication bridge to the Linux Kernel through the /proc virtual filesystem.
 # Responsible for raw data retrieval, parsing, and data normalization.
 def read_proc_status(pid):
-    file_path = f"/proc/{pid}/status"
+    if type(pid) != int or pid <= 0:
+        return None
+
     data = {}
     try:
-        with open(file_path, "r", encoding="utf-8") as file:
+        with open(f"/proc/{pid}/status", "r", encoding="utf-8") as file:
             for line in file:
                 if ":" in line:
                     key, value = line.split(":", 1)
                     data[key.strip()] = value.strip()
-    except (FileNotFoundError, ProcessLookupError, PermissionError, OSError):
+    except OSError:
         return None
+
+    required = ["Name", "State", "Pid", "PPid", "Threads"]
+    for key in required:
+        if key not in data or data[key] == "":
+            return None
+
     try:
-        name = data.get("Name", "unknown")
-        state_text = data.get("State", "?")
-        if state_text:
-            status = state_text.split()[0]
-        else:
-            status = "?"
-        parsed_pid = int(data.get("Pid", pid))
-        ppid = int(data.get("PPid", 0))
-        num_threads = int(data.get("Threads", 1))
+        parsed_pid = int(data["Pid"])
+        if parsed_pid != pid:
+            return None
+
         rss_bytes = 0
         if "VmRSS" in data:
-            rss_text = data["VmRSS"]
-            parts = rss_text.split()
-            if len(parts) > 0 and parts[0].isdigit():
-                rss_kb = int(parts[0])
-                rss_bytes = rss_kb * 1024
+            parts = data["VmRSS"].split()
+            if len(parts) < 2 or not parts[0].isdigit() or parts[1] != "kB":
+                return None
+            rss_bytes = int(parts[0]) * 1024
 
         return {
             "pid": parsed_pid,
-            "ppid": ppid,
-            "name": name,
-            "status": status,
+            "ppid": int(data["PPid"]),
+            "name": data["Name"],
+            "status": data["State"].split()[0],
             "rss_bytes": rss_bytes,
-            "num_threads": num_threads,
+            "num_threads": int(data["Threads"]),
         }
     except (ValueError, IndexError):
         return None
