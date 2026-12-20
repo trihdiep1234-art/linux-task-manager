@@ -167,6 +167,7 @@ class TestSystemRefreshWorker(unittest.TestCase):
     def test_mock_mode_uses_sample_file(self):
         worker = RefreshWorker(mock_mode=True)
         processes, stats, errors = [], [], []
+
         worker.processes_ready.connect(processes.append)
         worker.system_stats_ready.connect(stats.append)
         worker.error_occurred.connect(errors.append)
@@ -177,10 +178,10 @@ class TestSystemRefreshWorker(unittest.TestCase):
         ):
             worker.collect()
 
+        expected = RefreshWorker.load_mock_data()
         self.assertEqual(errors, [])
-        self.assertEqual(len(processes[0]), 3)
-        self.assertEqual(processes[0][0].name, "systemd")
-        self.assertEqual(stats[0]["ram_percent"], 50.0)
+        self.assertEqual([p.to_dict() for p in processes[0]], expected["processes"])
+        self.assertEqual(stats[0], expected["system"])
 
     def test_system_monitor_failure_reports_error_without_crash(self):
         worker = RefreshWorker(mock_mode=False)
